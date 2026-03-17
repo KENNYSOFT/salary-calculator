@@ -119,7 +119,7 @@ function App() {
     }),
   ];
 
-  const [data, setData] = React.useState(() => makeData("2024-02-29"));
+  const [data, setData] = React.useState(() => makeData("2026-02-27"));
 
   return (
     <div>

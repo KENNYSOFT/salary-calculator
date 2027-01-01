@@ -1,4 +1,8 @@
-import { readFile, utils } from "xlsx";
+// @vitest-environment node
+
+import { readFile } from "node:fs/promises";
+import { read } from "hucre";
+import { describe, expect, test } from "vitest";
 import makeData, {
   articlesWithRevisions,
   근로소득간이세액표_개정일자,
@@ -43,53 +47,52 @@ describe("국세청 근로소득_간이세액표(조견표) 파일과 계산 결
     ${"2026-02-27"} | ${4}
   `(
     "$revisionDate",
-    ({
+    async ({
       revisionDate,
       headerRowCount,
     }: {
       revisionDate: 근로소득간이세액표_개정일자;
       headerRowCount: number;
     }) => {
-      const workbook = readFile(
-        `./withholding-income-tax-table/${revisionDate}-${
-          revisionDate === "2026-02-27"
-            ? "근로소득 간이세액표"
-            : "근로소득_간이세액표(조견표)"
-        }.xls${
-          revisionDate === "2023-02-28" ||
-          revisionDate === "2024-02-29" ||
-          revisionDate === "2026-02-27"
-            ? "x"
-            : ""
-        }`
-      );
-      const expected = utils
-        .sheet_to_json<(number | string)[]>(
-          workbook.Sheets[
-            revisionDate === "2014-02-21"
-              ? "2014.2월 간이세액표"
-              : revisionDate === "2026-02-27"
-              ? "근로소득간이세액표"
-              : workbook.SheetNames[0]
-          ],
-          { header: 1 }
+      const workbook = await read(
+        await readFile(
+          `./withholding-income-tax-table/${revisionDate}-${
+            revisionDate === "2026-02-27"
+              ? "근로소득 간이세액표"
+              : "근로소득_간이세액표(조견표)"
+          }.xls${
+            revisionDate === "2023-02-28" ||
+            revisionDate === "2024-02-29" ||
+            revisionDate === "2026-02-27"
+              ? "x"
+              : ""
+          }`
         )
-        .slice(headerRowCount)
-        .map((r) => {
-          const [minInclusive, maxExclusive] = r;
-          return {
-            minInclusive: minInclusive === "10,000천원" ? 10000 : minInclusive,
-            maxExclusive: maxExclusive === undefined ? 10000 : maxExclusive,
-            ...ObjectFromEntries(
-              r
-                .slice(2, 13)
-                .map((amount, i) => [
-                  i + 1,
-                  amount === "-" ? undefined : amount || undefined,
-                ])
-            ),
-          };
-        });
+      );
+      const sheet =
+        revisionDate === "2014-02-21"
+          ? workbook.sheets.find(({ name }) => name === "2014.2월 간이세액표")
+          : revisionDate === "2026-02-27"
+          ? workbook.sheets.find(({ name }) => name === "근로소득간이세액표")
+          : workbook.sheets[0];
+      if (!sheet) {
+        throw new Error(`Sheet not found: ${revisionDate}`);
+      }
+      const expected = sheet.rows.slice(headerRowCount).map((r) => {
+        const [minInclusive, maxExclusive] = r;
+        return {
+          minInclusive: minInclusive === "10,000천원" ? 10000 : minInclusive,
+          maxExclusive: maxExclusive ?? 10000,
+          ...ObjectFromEntries(
+            r
+              .slice(2, 13)
+              .map((amount, i) => [
+                i + 1,
+                amount === "-" ? undefined : amount || undefined,
+              ])
+          ),
+        };
+      });
 
       const actual = makeData(revisionDate);
 

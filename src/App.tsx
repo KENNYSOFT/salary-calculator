@@ -12,23 +12,26 @@ import {
   ColumnDef,
   createColumnHelper,
   flexRender,
-  getCoreRowModel,
-  useReactTable,
+  stockFeatures,
+  useTable,
 } from "@tanstack/react-table";
 
 import makeData, { dependentFamilyRange, RowType } from "./makeData";
+
+const features = stockFeatures;
+type AppFeatures = typeof features;
 
 function Table({
   columns,
   data,
 }: {
-  columns: ColumnDef<RowType>[];
+  columns: ColumnDef<AppFeatures, RowType>[];
   data: RowType[];
 }) {
-  const table = useReactTable({
+  const table = useTable({
+    features,
     data,
     columns,
-    getCoreRowModel: getCoreRowModel(),
   });
 
   // Render the UI for your table
@@ -66,12 +69,12 @@ function Table({
 }
 
 function App() {
-  const formatLocale = (info: CellContext<RowType, any>) =>
+  const formatLocale = (info: CellContext<AppFeatures, RowType, any>) =>
     info.getValue().toLocaleString();
-  const formatAmount = (info: CellContext<RowType, any>) =>
+  const formatAmount = (info: CellContext<AppFeatures, RowType, any>) =>
     info.getValue() ? `₩${info.getValue().toLocaleString()}` : "-";
 
-  const columnHelper = createColumnHelper<RowType>();
+  const columnHelper = createColumnHelper<AppFeatures, RowType>();
 
   const columns = [
     columnHelper.group({

@@ -43,7 +43,7 @@ function Table({
                   ? null
                   : flexRender(
                       header.column.columnDef.header,
-                      header.getContext()
+                      header.getContext(),
                     )}
               </TableCell>
             ))}
@@ -114,7 +114,7 @@ function App() {
         columnHelper.accessor((row) => row[i], {
           cell: formatAmount,
           header: `${i}`,
-        })
+        }),
       ),
     }),
   ];

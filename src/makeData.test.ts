@@ -16,18 +16,18 @@ describe("누진제", () => {
         articleName,
         revisionDate,
         ranges,
-      }))
-    )
+      })),
+    ),
   )("$articleName $revisionDate", ({ ranges }) => {
     const rangeEntries = ObjectEntries(ranges);
     for (let i = 1; i < rangeEntries.length; i++) {
       const amount = rangeEntries[i][0] - 1;
       expect(
         (amount * rangeEntries[i][1].percent) / 100 +
-          rangeEntries[i][1].compensation
+          rangeEntries[i][1].compensation,
       ).toBe(
         (amount * rangeEntries[i - 1][1].percent) / 100 +
-          rangeEntries[i - 1][1].compensation
+          rangeEntries[i - 1][1].compensation,
       );
     }
   });
@@ -66,15 +66,15 @@ describe("국세청 근로소득_간이세액표(조견표) 파일과 계산 결
             revisionDate === "2026-02-27"
               ? "x"
               : ""
-          }`
-        )
+          }`,
+        ),
       );
       const sheet =
         revisionDate === "2014-02-21"
           ? workbook.sheets.find(({ name }) => name === "2014.2월 간이세액표")
           : revisionDate === "2026-02-27"
-          ? workbook.sheets.find(({ name }) => name === "근로소득간이세액표")
-          : workbook.sheets[0];
+            ? workbook.sheets.find(({ name }) => name === "근로소득간이세액표")
+            : workbook.sheets[0];
       if (!sheet) {
         throw new Error(`Sheet not found: ${revisionDate}`);
       }
@@ -89,7 +89,7 @@ describe("국세청 근로소득_간이세액표(조견표) 파일과 계산 결
               .map((amount, i) => [
                 i + 1,
                 amount === "-" ? undefined : amount || undefined,
-              ])
+              ]),
           ),
         };
       });
@@ -99,6 +99,6 @@ describe("국세청 근로소득_간이세액표(조견표) 파일과 계산 결
       for (const [i, row] of actual.entries()) {
         expect(row, i.toString()).toMatchObject(expected[i]);
       }
-    }
+    },
   );
 });

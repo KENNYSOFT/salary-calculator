@@ -58,11 +58,7 @@ type 개정일자 = {
     | "2025-02-03"
     | "2026-02-02";
   종합소득세율:
-    | "2014-01-01"
-    | "2016-12-20"
-    | "2017-12-19"
-    | "2020-12-29"
-    | "2022-12-31";
+    "2014-01-01" | "2016-12-20" | "2017-12-19" | "2020-12-29" | "2022-12-31";
   근로소득세액공제율: "2014-01-01" | "2015-05-13";
   근로소득세액공제_한도: "2014-01-01" | "2015-05-13" | "2022-12-31";
 };
@@ -387,7 +383,7 @@ const 근로소득간이세액표_기준: Record<근로소득간이세액표_개
         근로소득세액공제_한도:
           근로소득세액공제_한도[dates.근로소득세액공제_한도],
       },
-    ])
+    ]),
   );
 
 const findAppliedRange = <T>(obj: Record<number, T>, value: number) => {
@@ -395,7 +391,7 @@ const findAppliedRange = <T>(obj: Record<number, T>, value: number) => {
   return obj[
     keys.find(
       (k, i) =>
-        value >= keys[i] && (i === keys.length - 1 || value < keys[i + 1])
+        value >= keys[i] && (i === keys.length - 1 || value < keys[i + 1]),
     ) ?? 0
   ];
 };
@@ -421,7 +417,7 @@ const floor = (num: number, precision: number) => {
 const calculate = (
   revisionDate: 근로소득간이세액표_개정일자,
   monthly: number,
-  family: number
+  family: number,
 ) => {
   const {
     근로소득공제율,
@@ -438,11 +434,11 @@ const calculate = (
     family * 1_500_000 -
     findAppliedRange(
       findAppliedRange(특별소득공제_및_특별세액공제_중_일부, family),
-      total
+      total,
     )(total) -
     floor(
       Math.min(floor(monthly, -3), 국민연금_기준소득월액_상한액) * 0.045,
-      -1
+      -1,
     ) *
       12;
   if (taxBase <= 0) {
@@ -455,7 +451,7 @@ const calculate = (
     calculatedTax -
     Math.min(
       calculateProgressive(근로소득세액공제율, calculatedTax),
-      findAppliedRange(근로소득세액공제_한도, total)(total)
+      findAppliedRange(근로소득세액공제_한도, total)(total),
     );
   return {
     total,
@@ -470,7 +466,7 @@ const calculate = (
 const newRow = (
   revisionDate: 근로소득간이세액표_개정일자,
   minInclusive: number,
-  interval: number
+  interval: number,
 ): RowType => {
   const maxExclusive = minInclusive + interval;
   const monthly = ((minInclusive + maxExclusive) / 2) * 1_000;
@@ -482,7 +478,7 @@ const newRow = (
       dependentFamilyRange.map((i) => [
         i,
         calculate(revisionDate, monthly, i).monthlyWithholdingTax,
-      ])
+      ]),
     ),
   };
 };
